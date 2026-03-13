@@ -89,9 +89,48 @@ class CalculatorRPN : Calculator {
         return Success(stack.pop())
     }
 
+    fun validateInfix(tokens: List<Token>): Result4k<List<Token>, ErrorMessage> {
+        var isCorrectInfix = true
+
+        for (ind in 0 until tokens.size - 1) {
+            val prevToken = tokens[ind]
+            val currentToken = tokens[ind + 1]
+
+            if (currentToken is OperationToken && prevToken is OperationToken) {
+                isCorrectInfix = false
+                break
+            }
+
+            if (prevToken is OpenBracketToken && currentToken is CloseBracketToken) {
+                isCorrectInfix = false
+                break
+            }
+
+            if (ind == 0 && (prevToken is CloseBracketToken || prevToken is OperationToken)) {
+                isCorrectInfix = false
+                break
+            }
+
+            if (ind + 1 == tokens.size - 1 && (currentToken is OpenBracketToken || currentToken is OperationToken)) {
+                isCorrectInfix = false
+                break
+            }
+        }
+
+        if (isCorrectInfix) {
+            return Success(tokens)
+        } else {
+            return Failure(ErrorMessage())
+        }
+    }
+
     fun infixToRPN(infix: String): Result4k<List<Token>, ErrorMessage> {
         val tokens =
             splitIntoTokens(infix).onFailure {
+                return it
+            }.let {
+                validateInfix(it)
+            }.onFailure {
                 return it
             }
 
@@ -123,12 +162,16 @@ class CalculatorRPN : Calculator {
                 }
                 is OpenBracketToken -> tokensStack.push(token)
                 is CloseBracketToken -> {
+                    if (tokensStack.isEmpty()) return Failure(ErrorMessage())
+
                     while (tokensStack.isNotEmpty() && tokensStack.peek() !is OpenBracketToken) {
                         rpn.add(tokensStack.pop())
                     }
 
                     if (tokensStack.isNotEmpty() && tokensStack.peek() is OpenBracketToken) {
                         tokensStack.pop()
+                    } else {
+                        return Failure(ErrorMessage())
                     }
                 }
 
@@ -137,7 +180,11 @@ class CalculatorRPN : Calculator {
         }
 
         while (tokensStack.isNotEmpty()) {
-            rpn.add(tokensStack.pop())
+            val token = tokensStack.pop()
+            if (token is OpenBracketToken || token is CloseBracketToken) {
+                return Failure(ErrorMessage())
+            }
+            rpn.add(token)
         }
 
         return Success(rpn)

@@ -75,21 +75,37 @@ class CalculatorRPNTest {
         "1 + 2 * 3, 1 2 3 * +",
         "(1 + 2) * (3 - 4), 1 2 + 3 4 - *",
         "5 / (2 + 1) - 3, 5 2 1 + / 3 -",
-        "2 + 3 * 4 + 5, 2 3 4 * + 5 +"
+        "2 + 3 * 4 + 5, 2 3 4 * + 5 +",
+        "((((2 + 3) * 4) - 5) / (6 + 7)) + 8, 2 3 + 4 * 5 - 6 7 + / 8 +",
     )
-    fun testCorrectExpressionsToRPN(infixExpression: String, rpnExpression: String){
-        assertEquals(rpnExpression, calculator
-            .infixToRPN(infixExpression)
-            .valueOrNull()?.joinToString(" ") { it.toStr() })
+    fun testCorrectExpressionsToRPN(
+        infixExpression: String,
+        rpnExpression: String,
+    ) {
+        assertEquals(
+            rpnExpression,
+            calculator
+                .infixToRPN(infixExpression)
+                .valueOrNull()?.joinToString(" ") { it.toStr() },
+        )
     }
 
     @ParameterizedTest
-    @ValueSource(strings = ["2 + 3 ) )",
-    ") ( ) (",
-    ") 1 + 2( ",
-    "1 + 2 + (3 + 4) + (5) )",
-    "3 + 7 + 2 + (3 + 4))"])
-    fun testIncorrectExpressionsToRPN(infixExpression: String){
+    @ValueSource(
+        strings = [
+            "2 + 3 ) )",
+            ") ( ) (",
+            ") 1 + 2( ",
+            "1 + 2 + (3 + 4) + (5) )",
+            "3 + 7 + 2 + (3 + 4))",
+            "(1 + 2 * (3 - 4)",
+            "1 + () + 3",
+            "1 + * 2",
+            "* 2 + 3",
+            "(1 + 2)) * (3 + 4",
+        ],
+    )
+    fun testIncorrectExpressionsToRPN(infixExpression: String) {
         assertEquals(null, calculator.infixToRPN(infixExpression).valueOrNull())
     }
 }
