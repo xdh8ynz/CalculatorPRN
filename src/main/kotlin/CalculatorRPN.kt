@@ -5,7 +5,6 @@ import data.MinusUnaryToken
 import data.NumericToken
 import data.OpenBracketToken
 import data.OperationToken
-import data.OperationToken.Companion.getPrecedence
 import data.Token
 import dev.forkhandles.result4k.Failure
 import dev.forkhandles.result4k.Result4k
@@ -19,8 +18,34 @@ class CalculatorRPN : Calculator {
         infixToRPN(expression).onFailure {
             return it
         }.let {
-            evalRPN(it)
+            val result =
+                evalRPN(it).onFailure { error ->
+                    return error
+                }
+            output(expression, it, result)
+            Success(result)
         }
+
+    private fun generateReport(
+        expression: String,
+        rpnTokens: List<Token>,
+        result: Double,
+    ): String =
+        """
+        ===
+        Выражение $expression
+        Обратная польская запись ${rpnTokens.joinToString(" ") { it.toStr() }}
+        Результат $result
+        ===
+        """.trimIndent()
+
+    private fun output(
+        expression: String,
+        rpnTokens: List<Token>,
+        result: Double,
+    ) {
+        println(generateReport(expression, rpnTokens, result))
+    }
 
     private fun evalRPN(rpn: List<Token>): Result4k<Double, ErrorMessage> {
         val stack = Stack<Double>()
@@ -119,15 +144,6 @@ class CalculatorRPN : Calculator {
     }
 
     companion object {
-        fun Token.getPrecedence(): Int =
-            when (this) {
-                is OperationToken -> getPrecedence(this.symbol)
-                is MinusUnaryToken -> OperationToken.getMaxPrecedence() + 1
-                else -> 0
-            }
-
-        fun Token.isRightAssociative() = this is MinusUnaryToken || this is OperationToken && this.symbol == "^"
-
         private fun List<Token>.processUnaryMinuses(): List<Token> {
             val tokens: MutableList<Token> = mutableListOf()
             for (ind in this.indices) {
@@ -152,29 +168,6 @@ class CalculatorRPN : Calculator {
             }
             return tokens
         }
-
-        private fun String.toToken(): Token =
-            when {
-                NumericToken.isNumeric(this) -> {
-                    NumericToken(this.toInt())
-                }
-
-                OperationToken.isOperationToken(this) -> {
-                    OperationToken(this)
-                }
-
-                OpenBracketToken.isOpenBracketToken(this) -> {
-                    OpenBracketToken(this)
-                }
-
-                CloseBracketToken.isCloseBracketToken(this) -> {
-                    CloseBracketToken(this)
-                }
-
-                else -> {
-                    ErrorToken(this)
-                }
-            }
 
         private fun splitIntoTokens(infixNotation: String): Result4k<List<Token>, ErrorMessage> =
             infixNotation
