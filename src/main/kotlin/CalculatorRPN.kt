@@ -170,6 +170,8 @@ class CalculatorRPN : Calculator {
 
                     if (tokensStack.isNotEmpty() && tokensStack.peek() is OpenBracketToken) {
                         tokensStack.pop()
+                    } else {
+                        return Failure(ErrorMessage())
                     }
                 }
 
