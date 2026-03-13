@@ -3,16 +3,8 @@ import dev.forkhandles.result4k.valueOrNull
 // TODO: добавить .gitignore
 
 fun main() {
-    val calculator = Calculator()
+    val calculator = CalculatorRPN()
 
-    val rpn = calculator.infixToRPN("(-1 + 2)/4 * -3").valueOrNull()
-    println("RPN")
-    println(rpn)
-
-    if (rpn != null) {
-        val result = calculator.calculate(rpn).valueOrNull()
-
-        println("result")
-        println(result)
-    }
+    val result = calculator.calculate("(-1 + 2)/4 * -3").valueOrNull()
+    println(result)
 }
