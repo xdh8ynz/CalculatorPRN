@@ -47,7 +47,7 @@ class CalculatorRPN : Calculator {
         println(generateReport(expression, rpnTokens, result))
     }
 
-    private fun evalRPN(rpn: List<Token>): Result4k<Double, ErrorMessage> {
+    fun evalRPN(rpn: List<Token>): Result4k<Double, ErrorMessage> {
         val stack = Stack<Double>()
 
         for (token in rpn) {
@@ -89,7 +89,7 @@ class CalculatorRPN : Calculator {
         return Success(stack.pop())
     }
 
-    private fun infixToRPN(infix: String): Result4k<List<Token>, ErrorMessage> {
+    fun infixToRPN(infix: String): Result4k<List<Token>, ErrorMessage> {
         val tokens =
             splitIntoTokens(infix).onFailure {
                 return it
