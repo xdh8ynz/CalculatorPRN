@@ -1,7 +1,5 @@
 import dev.forkhandles.result4k.valueOrNull
 
-// TODO: добавить .gitignore
-
 fun main() {
     val calculator = CalculatorRPN()
 
